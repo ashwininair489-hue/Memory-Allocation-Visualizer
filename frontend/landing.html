@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fbf8f1" />
+  <meta name="description" content="An interactive visualizer that puts a static array and a dynamic linked list on equal heaps, in real time." />
+  <title>Memory Allocation Visualizer — see memory at word level</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/landing.css" />
+</head>
+<body class="landing">
+  <span class="glow glow-a" aria-hidden="true"></span>
+  <span class="glow glow-b" aria-hidden="true"></span>
+  <span class="glow glow-c" aria-hidden="true"></span>
+
+  <div class="landing-wrap">
+    <header class="lnav">
+      <a class="lbrand" href="/">
+        <span class="lbrand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="10" y="10" width="28" height="28" rx="7" stroke="url(#llg)" stroke-width="2.4" />
+            <rect x="18" y="18" width="12" height="12" rx="3" fill="url(#llg)" opacity="0.75" />
+            <path d="M10 18H4M10 24H4M10 30H4M44 18h-6M44 24h-6M44 30h-6M18 10V4M24 10V4M30 10V4M18 44v-6M24 44v-6M30 44v-6" stroke="#f97316" stroke-width="2" stroke-linecap="round" opacity="0.75" />
+            <defs>
+              <linearGradient id="llg" x1="10" y1="10" x2="38" y2="38">
+                <stop stop-color="#16a34a" /><stop offset="0.5" stop-color="#f5b301" /><stop offset="1" stop-color="#3b82f6" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </span>
+        <span class="lbrand-text">
+          <b>Memory Allocation Visualizer</b>
+          <span>array vs linked list</span>
+        </span>
+      </a>
+
+      <nav class="lnav-links" aria-label="Main">
+        <a href="#compare">Compare</a>
+        <a href="#how">How it works</a>
+        <a href="#features">Features</a>
+        <a class="lnav-cta" href="/visualizer">Open visualizer →</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="hero-copy">
+          <span class="eyebrow"><i></i>Python-powered · live simulation</span>
+          <h1>See exactly where<br /><span class="rainbow-text">your memory</span> goes.</h1>
+          <p>
+            A static array and a dynamic linked list walk into the same heap. Watch one reserve a
+            contiguous block up front, the other malloc scattered two-word nodes — then compare the
+            cost, the waste and the hops.
+          </p>
+
+          <div class="hero-actions">
+            <a class="cta" href="/visualizer">Open the visualizer <span class="arrow">→</span></a>
+            <a class="ghost-cta" href="#how">See how it works</a>
+          </div>
+
+          <ul class="hero-facts">
+            <li class="fact-green"><b>O(1)</b> array reads</li>
+            <li class="fact-blue"><b>growable</b> linked list</li>
+            <li class="fact-red"><b>real</b> allocation refusals</li>
+            <li class="fact-yellow"><b>live</b> heap metrics</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="mock-card">
+            <div class="mock-head">
+              <span class="dots"><i></i><i></i><i></i></span>
+              heap · 16 words
+              <span class="mock-live">live</span>
+            </div>
+
+            <p class="mock-label">static array · contiguous</p>
+            <div class="mock-grid">
+              <span class="mcell g">12</span><span class="mcell g">27</span><span class="mcell g">8</span><span class="mcell g">41</span><span class="mcell g">63</span><span class="mcell y">rsv</span><span class="mcell y">rsv</span><span class="mcell f">·</span>
+              <span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell f">·</span>
+            </div>
+
+            <p class="mock-label">dynamic linked list · scattered</p>
+            <div class="mock-grid list-grid">
+              <span class="mcell b">12</span><span class="mcell r">→</span><span class="mcell f">·</span><span class="mcell b">27</span><span class="mcell r">→</span><span class="mcell f">·</span><span class="mcell f">·</span><span class="mcell b">8</span>
+              <span class="mcell r">→</span><span class="mcell f">·</span><span class="mcell b">41</span><span class="mcell r">→</span><span class="mcell f">·</span><span class="mcell b">63</span><span class="mcell r">∅</span><span class="mcell f">·</span>
+            </div>
+
+            <div class="mock-foot">
+              <span><b class="win-g">1 hop</b> array read</span>
+              <span><b class="win-b">6 hops</b> list read</span>
+              <span><b>+5 words</b> pointer overhead</span>
+            </div>
+          </div>
+
+          <div class="float-chips">
+            <span class="float-chip c1">malloc(2 words)</span>
+            <span class="float-chip c2">free(node)</span>
+            <span class="float-chip c3">read 0x0b</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="stats-strip" aria-label="At a glance">
+        <div class="strip-card s-green">
+          <b>1 word</b>
+          <span>per array element — no bookkeeping overhead</span>
+        </div>
+        <div class="strip-card s-blue">
+          <b>2 words</b>
+          <span>per list node — data plus a next pointer</span>
+        </div>
+        <div class="strip-card s-orange">
+          <b>1 hop</b>
+          <span>to read any array index: base + i</span>
+        </div>
+        <div class="strip-card s-red">
+          <b>n + 1 hops</b>
+          <span>to read list index n — every link is a load</span>
+        </div>
+      </section>
+
+      <section class="section" id="compare">
+        <div class="section-head">
+          <span class="section-kicker">The trade-off</span>
+          <h2>Two allocators. One fixed heap. Constant tension.</h2>
+          <p>
+            Both panels get an identical heap measured in word-sized cells, so the comparison is
+            honest: what the array saves in overhead, it pays for in rigidity, and what the list
+            saves in flexibility, it pays for in pointer words and cache misses.
+          </p>
+        </div>
+
+        <div class="rivals">
+          <article class="rival rival-array">
+            <span class="rival-tag">Static · contiguous</span>
+            <h3>Array</h3>
+            <p>One block reserved up front and addressed with arithmetic. Dense, fast, and perfectly predictable — until it needs to grow.</p>
+            <ul>
+              <li class="pro"><i>+</i><span><b>O(1) reads:</b> address = base + index, one memory load.</span></li>
+              <li class="pro"><i>+</i><span><b>Zero overhead:</b> every word in the block holds actual data.</span></li>
+              <li class="pro"><i>+</i><span><b>Cache friendly:</b> elements sit next to each other.</span></li>
+              <li class="con"><i>−</i><span><b>Fixed capacity:</b> a full array is refused, not resized.</span></li>
+              <li class="con"><i>−</i><span><b>O(n) inserts:</b> shifting every following element.</span></li>
+              <li class="con"><i>−</i><span><b>Reserved waste:</b> unused capacity is held for the array's lifetime.</span></li>
+            </ul>
+          </article>
+
+          <article class="rival rival-list">
+            <span class="rival-tag">Dynamic · scattered</span>
+            <h3>Linked list</h3>
+            <p>Each node mallocs a two-word block wherever a contiguous pair is free. Endlessly flexible, structurally fragile.</p>
+            <ul>
+              <li class="pro"><i>+</i><span><b>Grows on demand:</b> add nodes until the heap truly runs out.</span></li>
+              <li class="pro"><i>+</i><span><b>O(1) splice</b> once you hold the neighbours — no shifting.</span></li>
+              <li class="pro"><i>+</i><span><b>No reserved block:</b> words are only held while nodes exist.</span></li>
+              <li class="con"><i>−</i><span><b>Pointer overhead:</b> half of every node's memory is bookkeeping.</span></li>
+              <li class="con"><i>−</i><span><b>O(n) reads:</b> index <code>n</code> means following <code>n</code> links.</span></li>
+              <li class="con"><i>−</i><span><b>Fragmentation:</b> free words may exist with no contiguous 2-word pair.</span></li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="how">
+        <div class="section-head">
+          <span class="section-kicker green">How it works</span>
+          <h2>Three moves, and the trade-off is visible.</h2>
+          <p>The backend is a real allocator model, not an animation of one. Every operation can succeed or be refused.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <div class="step-num">01</div>
+            <h3>Reserve or request</h3>
+            <p>Set a heap size and an array capacity. The array claims a contiguous block; the list mallocs a fresh 2-word node for every insert.</p>
+          </article>
+          <article class="step">
+            <div class="step-num">02</div>
+            <h3>Stress the heap</h3>
+            <p>Append, insert in the middle, remove, pop. Fill the array to its limit or punch holes in the list until no 2-word block fits.</p>
+          </article>
+          <article class="step">
+            <div class="step-num">03</div>
+            <h3>Race a read</h3>
+            <p>Pick an index and race both sides. The array answers in one hop; the list animates every dependent pointer load it needs.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="features">
+        <div class="section-head">
+          <span class="section-kicker blue">What's inside</span>
+          <h2>Built to make the invisible obvious.</h2>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <div class="feature-icon">!</div>
+            <h3>Refusals that teach</h3>
+            <p>Overflow and out-of-memory operations are rejected by the Python backend with an explanation — no silent auto-growth.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">%</div>
+            <h3>Real fragmentation</h3>
+            <p>Removing a node frees its two words where they stand. When no contiguous pair survives, allocation fails.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">↝</div>
+            <h3>Animated pointer chase</h3>
+            <p>Race mode highlights each hop in the heap and in the chain, so the cost of a list read is felt, not memorised.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">▦</div>
+            <h3>Live metrics</h3>
+            <p>Words used, pointer overhead, reserved waste, largest free run, fragmentation percentage and average hops — all computed server-side.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">⚙</div>
+            <h3>Any heap size</h3>
+            <p>Choose 12 to 40 words and capacity 6 to 20. Every configuration is simulated from scratch on the Python side.</p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon">λ</div>
+            <h3>FastAPI backend</h3>
+            <p>A REST API for sessions, actions, accesses and workloads, serving this page and the visualizer from one process.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="banner">
+        <h2>Ready to see your heap fill up?</h2>
+        <p>Start with a warmed-up session, then push the array past its capacity and watch the list fragment around it.</p>
+        <a class="cta" href="/visualizer">Start allocating <span class="arrow">→</span></a>
+      </section>
+    </main>
+
+    <footer class="lfooter">
+      <span>Built with Python (FastAPI) and vanilla JavaScript.</span>
+      <div class="lfooter-links">
+        <span class="dotline"><i></i> backend live</span>
+        <a href="/visualizer">Visualizer</a>
+        <a href="/docs">API docs</a>
+        <a href="/api/health">Health</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
