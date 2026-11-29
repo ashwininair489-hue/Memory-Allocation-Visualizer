@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#fbf8f1" />
+  <title>Memory Allocation Visualizer — static array vs dynamic linked list</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true">
+    <span class="orb orb-1"></span>
+    <span class="orb orb-2"></span>
+    <span class="orb orb-3"></span>
+  </div>
+
+  <div class="wrap">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <rect x="10" y="10" width="28" height="28" rx="7" stroke="url(#lg)" stroke-width="2.4" />
+            <rect x="18" y="18" width="12" height="12" rx="3" fill="url(#lg)" opacity="0.7" />
+            <path d="M10 18H4M10 24H4M10 30H4M44 18h-6M44 24h-6M44 30h-6M18 10V4M24 10V4M30 10V4M18 44v-6M24 44v-6M30 44v-6" stroke="#12a893" stroke-width="2" stroke-linecap="round" opacity="0.8" />
+            <defs>
+              <linearGradient id="lg" x1="10" y1="10" x2="38" y2="38">
+                <stop stop-color="#2ee6c5" /><stop offset="1" stop-color="#a78bfa" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1>Memory Allocation Visualizer</h1>
+          <p class="tag">Watch a static array and a dynamic linked list share the same amount of memory.</p>
+        </div>
+      </div>
+      <div class="header-right">
+        <a class="home-link" href="/">← Home</a>
+        <div class="status" id="statusPill"><span class="dot"></span><span id="statusText">connecting to Python backend…</span></div>
+      </div>
+    </header>
+
+    <section class="card toolbar">
+      <div class="field">
+        <label for="heapSelect">Heap per side</label>
+        <select id="heapSelect"></select>
+      </div>
+      <div class="field">
+        <label for="capSelect">Array capacity</label>
+        <select id="capSelect"></select>
+      </div>
+      <div class="field grow">
+        <label for="valueInput">Value <span class="muted">(optional)</span></label>
+        <input id="valueInput" type="number" placeholder="auto · 10–99" />
+      </div>
+      <div class="toolbar-actions">
+        <button class="btn primary" id="newSessionBtn">New simulation</button>
+        <button class="btn ghost" id="stressBtn">Random workload ×10</button>
+        <button class="btn ghost danger" id="clearBtn">Clear both</button>
+      </div>
+      <div class="session-chip">sim <b id="sessionId">—</b></div>
+    </section>
+
+    <div class="legend">
+      <span><i class="swatch arr"></i>array data word</span>
+      <span><i class="swatch lst"></i>list data word</span>
+      <span><i class="swatch ptr"></i>next pointer</span>
+      <span><i class="swatch rsv"></i>reserved, unused</span>
+      <span><i class="swatch free"></i>free heap</span>
+    </div>
+
+    <main class="grid">
+      <section class="card panel array-panel" id="arrayPanel">
+        <div class="panel-head">
+          <span class="badge teal">STATIC</span>
+          <div>
+            <h2>Array <span class="panel-note">one contiguous block</span></h2>
+            <p class="panel-sub">Reserved once, addressed with base + index. Fast and predictable, but frozen in size.</p>
+          </div>
+        </div>
+
+        <div class="tags"><span>fixed capacity</span><span>O(1) read</span><span>no per-element overhead</span></div>
+
+        <div class="memory-head">
+          <span>heap words</span>
+          <span class="hint" id="arrayHint"></span>
+        </div>
+        <div class="memory" id="arrayMemory" aria-label="Array heap words"></div>
+
+        <div class="gauge-row">
+          <div class="gauge"><i id="arrayGauge"></i></div>
+          <span id="arrayGaugeLabel">0 / 0 words</span>
+        </div>
+
+        <div class="sub-block">
+          <h3>Elements <span class="count" id="arrayCount">0</span></h3>
+          <div class="values" id="arrayValues"></div>
+        </div>
+
+        <div class="stats" id="arrayStats"></div>
+
+        <div class="controls">
+          <label class="idx-label">index <input id="arrayIndex" class="idx" type="number" min="0" value="0" /></label>
+          <button class="btn teal" data-side="array" data-action="append">Append</button>
+          <button class="btn ghost" data-side="array" data-action="insert">Insert</button>
+          <button class="btn ghost" data-side="array" data-action="remove">Remove</button>
+          <button class="btn ghost" data-side="array" data-action="pop">Pop</button>
+        </div>
+      </section>
+
+      <section class="card panel list-panel" id="listPanel">
+        <div class="panel-head">
+          <span class="badge violet">DYNAMIC</span>
+          <div>
+            <h2>Linked list <span class="panel-note">scattered nodes</span></h2>
+            <p class="panel-sub">Each node mallocs a 2-word block on demand. Grows freely, but every read chases pointers.</p>
+          </div>
+        </div>
+
+        <div class="tags"><span>grows on demand</span><span>O(n) read</span><span>+1 pointer word per node</span></div>
+
+        <div class="memory-head">
+          <span>heap words</span>
+          <span class="hint" id="listHint"></span>
+        </div>
+        <div class="memory" id="listMemory" aria-label="Linked list heap words"></div>
+
+        <div class="gauge-row">
+          <div class="gauge violet"><i id="listGauge"></i></div>
+          <span id="listGaugeLabel">0 words used</span>
+        </div>
+
+        <div class="sub-block">
+          <h3>Pointer chain <span class="count" id="listCount">0</span></h3>
+          <div class="chain" id="listChain"></div>
+        </div>
+
+        <div class="stats" id="listStats"></div>
+
+        <div class="controls">
+          <label class="idx-label">index <input id="listIndex" class="idx" type="number" min="0" value="0" /></label>
+          <button class="btn violet" data-side="list" data-action="insert">Insert</button>
+          <button class="btn ghost" data-side="list" data-action="remove">Remove</button>
+        </div>
+      </section>
+    </main>
+
+    <section class="card race-card">
+      <div class="race-head">
+        <div>
+          <h2>⚡ Head-to-head read</h2>
+          <p class="panel-sub">Read the same index on both sides. Count the dependent memory hops each one needs.</p>
+        </div>
+        <div class="race-controls">
+          <label class="idx-label">index <input id="raceIndex" class="idx" type="number" min="0" value="3" /></label>
+          <button class="btn primary" id="raceBtn">Race access</button>
+        </div>
+      </div>
+      <div class="race-out" id="raceOut">
+        <p class="empty">Run a race to compare pointer chasing against address arithmetic.</p>
+      </div>
+    </section>
+
+    <div class="grid lower">
+      <section class="card compare-card">
+        <div class="compare-head">
+          <h2>Head to head</h2>
+          <div class="compare-legend"><span><i class="dot teal"></i>array</span><span><i class="dot violet"></i>linked list</span></div>
+        </div>
+        <div id="compareRows" class="compare-rows"></div>
+      </section>
+
+      <section class="card log-card">
+        <h2>Activity</h2>
+        <ul id="logList" class="log"><li class="empty">No actions yet.</li></ul>
+      </section>
+    </div>
+
+    <footer>
+      <p>
+        Both panels receive their own identical heap, measured in 1-word cells, so the trade-off is fair.
+        The array reserves its capacity from word <code>0x00</code>; the list requests a fresh 2-word block per node
+        (1 data word + 1 next-pointer word) and frees both when a node is removed. Out-of-range and out-of-memory
+        operations are refused by the Python backend, exactly as a real allocator would.
+      </p>
+    </footer>
+  </div>
+
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
